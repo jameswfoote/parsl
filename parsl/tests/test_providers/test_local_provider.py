@@ -59,6 +59,19 @@ def _run_tests(p: LocalProvider):
 
 
 @pytest.mark.local
+@pytest.mark.parametrize("nodes_per_block", [0, 2, -1])
+def test_local_provider_invalid_nodes_per_block(nodes_per_block):
+    with pytest.raises(ValueError, match="nodes_per_block"):
+        LocalProvider(nodes_per_block=nodes_per_block)
+
+
+@pytest.mark.local
+def test_local_provider_single_node():
+    assert LocalProvider().nodes_per_block == 1
+    assert LocalProvider(nodes_per_block=1).nodes_per_block == 1
+
+
+@pytest.mark.local
 def test_local_channel():
     with tempfile.TemporaryDirectory() as script_dir:
         script_dir = tempfile.mkdtemp()

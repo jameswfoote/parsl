@@ -23,6 +23,8 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
     Parameters
     ----------
 
+    nodes_per_block : int
+        Must be 1: the LocalProvider can allocate resources only on the local host.
     min_blocks : int
         Minimum number of blocks to maintain.
     max_blocks : int
@@ -44,6 +46,8 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
                  worker_init='',
                  cmd_timeout=30,
                  parallelism=1):
+        if nodes_per_block != 1:
+            raise ValueError("LocalProvider requires nodes_per_block=1")
         self._label = 'local'
         self.nodes_per_block = nodes_per_block
         self.launcher = launcher
@@ -169,14 +173,8 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
         ''' Submits the command onto an Local Resource Manager job.
         Submit returns an ID that corresponds to the task that was just submitted.
 
-        If tasks_per_node <  1:
-             1/tasks_per_node is provisioned
-
-        If tasks_per_node == 1:
-             A single node is provisioned
-
-        If tasks_per_node >  1 :
-             tasks_per_node nodes are provisioned.
+        Only the local node is provisioned. The launcher controls how
+        tasks_per_node command invocations are started on that node.
 
         Args:
              - command  :(String) Commandline invocation to be made on the remote side.
